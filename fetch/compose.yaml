@@ -1,0 +1,25 @@
+services:
+  fetch-mcp:
+    image: mcp/fetch:latest
+    container_name: fetch-mcp
+    restart: unless-stopped
+
+    command:
+      - --transport
+      - streamable-http
+
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3001"
+      FETCH_TIMEOUT_MS: "60000"
+
+    ports:
+      - "127.0.0.1:${FETCH_MCP_PORT:-3001}:3001"
+
+    networks:
+      - ai-network
+
+networks:
+  ai-network:
+    external: true
+    name: ai-network
