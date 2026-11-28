@@ -35,7 +35,8 @@ The official adapter serves Streamable HTTP at the root path (`/`), not `/mcp`.
 
 - Both services use host networking so the adapter can reach Blender at `127.0.0.1:9876`, and Open WebUI can reach the adapter at `127.0.0.1:3002`.
 - The HTTP server binds to `127.0.0.1` only. It is not exposed to the LAN.
-- `BLENDER_MCP_HOST`: Blender add-on socket address, default `127.0.0.1`.
-- `BLENDER_MCP_PORT`: Blender add-on socket port, default `9876`.
+- `BLENDER_ADDON_HOST`: Blender add-on socket address, default `127.0.0.1`. Compose passes this to the adapter as `BLENDER_MCP_HOST`.
+- `BLENDER_ADDON_PORT`: Blender add-on socket port, default `9876`. Compose passes this to the adapter as `BLENDER_MCP_PORT`.
 - `BLENDER_MCP_HTTP_PORT`: host-loopback HTTP port for Open WebUI, default `3002`.
+- The separate Compose variable names prevent old `.env` files from reusing the former `BLENDER_MCP_PORT=3002` HTTP setting as the Blender TCP port.
 - The local `.env` file is ignored by Git. Do not commit it.
