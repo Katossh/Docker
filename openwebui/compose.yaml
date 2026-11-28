@@ -3,18 +3,19 @@ services:
     image: ghcr.io/open-webui/open-webui:main
     container_name: open-webui
     restart: unless-stopped
-    network_mode: "pasta:-T,1234"
-
-    ports:
-      - "127.0.0.1:${OPEN_WEBUI_PORT:-8081}:8080"
+    network_mode: "host"
 
     volumes:
       - open-webui-data:/app/backend/data
 
     environment:
+      HOST: "127.0.0.1"
+      PORT: "${OPEN_WEBUI_PORT:-8081}"
+      WEBUI_SECRET_KEY: "${WEBUI_SECRET_KEY:?Set WEBUI_SECRET_KEY in .env}"
       ENABLE_OLLAMA_API: "false"
       ENABLE_OPENAI_API: "true"
-      OPENAI_API_BASE_URL: "http://127.0.0.1:1234/v1"
+      OPENAI_API_BASE_URL: "${LLAMA_CPP_BASE_URL:-http://127.0.0.1:1234/v1}"
+      OPENAI_API_KEY: "${LLAMA_CPP_API_KEY:-sk-no-key-required}"
 
 volumes:
   open-webui-data:
