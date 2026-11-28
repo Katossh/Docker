@@ -1,17 +1,21 @@
 services:
   blender-mcp:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: docker.io/supercorp/supergateway:uvx
     container_name: blender-mcp
     restart: unless-stopped
     network_mode: "host"
+
+    entrypoint:
+      - uvx
 
     environment:
       BLENDER_MCP_HOST: "${BLENDER_ADDON_HOST:-127.0.0.1}"
       BLENDER_MCP_PORT: "${BLENDER_ADDON_PORT:-9876}"
 
     command:
+      - --from
+      - "git+https://projects.blender.org/lab/blender_mcp.git#subdirectory=mcp"
+      - blender-mcp
       - --transport
       - http
       - --host

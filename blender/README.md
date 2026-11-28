@@ -1,6 +1,6 @@
 # Blender MCP
 
-Runs the official MCP server from [Blender's `lab/blender_mcp` project](https://projects.blender.org/lab/blender_mcp) and connects it to Blender's official bridge add-on. The MCP server exposes Streamable HTTP directly; Supergateway is not required.
+Runs the official MCP server from [Blender's `lab/blender_mcp` project](https://projects.blender.org/lab/blender_mcp) and connects it to Blender's official bridge add-on. The existing `supercorp/supergateway:uvx` image supplies `uvx`; Compose overrides its entrypoint so the official adapter runs directly. Supergateway itself is not used.
 
 ## Prerequisites
 
@@ -14,13 +14,13 @@ From this directory:
 
 ```bash
 cp .env.example .env
-podman compose up -d --build
+podman compose up -d
 podman compose logs -f blender-mcp
 ```
 
 With Docker Compose, replace `podman compose` with `docker compose`.
 
-The image installs the official Python MCP package from the project's `mcp/` subdirectory during build.
+On first start, `uvx` fetches and installs the official Python MCP package from the project's `mcp/` subdirectory. This requires outbound access to projects.blender.org and the Python package index.
 
 ## Connect Open WebUI
 
