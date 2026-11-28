@@ -1,22 +1,20 @@
 services:
   blender-mcp:
-    image: docker.io/supercorp/supergateway:uvx
+    build:
+      context: .
+      dockerfile: Dockerfile
     container_name: blender-mcp
     restart: unless-stopped
     network_mode: "host"
 
     environment:
-      BLENDER_HOST: "${BLENDER_HOST:-127.0.0.1}"
-      BLENDER_PORT: "${BLENDER_PORT:-9876}"
+      BLENDER_MCP_HOST: "${BLENDER_MCP_HOST:-127.0.0.1}"
+      BLENDER_MCP_PORT: "${BLENDER_MCP_PORT:-9876}"
 
     command:
-      - --stdio
-      - "uvx ${BLENDER_MCP_PACKAGE:-mcp-for-blender}"
-      - --outputTransport
-      - streamableHttp
+      - --transport
+      - http
       - --host
       - "127.0.0.1"
       - --port
-      - "${BLENDER_MCP_PORT:-3002}"
-      - --streamableHttpPath
-      - /mcp
+      - "${BLENDER_MCP_HTTP_PORT:-3002}"

@@ -1,17 +1,12 @@
 # Blender MCP
 
-Standalone MCP server for Blender using `supercorp/supergateway:uvx` and Streamable HTTP transport (`mcp-for-blender`).
+Runs the official MCP server from [Blender's `lab/blender_mcp` project](https://projects.blender.org/lab/blender_mcp) and connects it to Blender's official bridge add-on. The MCP server exposes Streamable HTTP directly; Supergateway is not required.
 
 ## Prerequisites
 
-1. Install the Blender add-on from the official package:
-
-   ```bash
-   uvx mcp-for-blender install-addon
-   ```
-
-2. Enable **Interface: MCP for Blender** in Blender preferences if it is not already enabled.
-3. In the 3D Viewport sidebar (`N` → **MCP for Blender**), start the MCP server if it is not already running. The add-on should listen on `127.0.0.1:9876`.
+1. Install and enable Blender's official **MCP** extension (`bl_ext.lab_blender_org.mcp`).
+2. Make sure its bridge server is running. The default socket is `127.0.0.1:9876`.
+3. Keep the extension and the MCP server from the same `lab/blender_mcp` project. This service is not compatible with the separate `mcp-for-blender` add-on from `ahujasid/mcp-for-blender`.
 
 ## Start
 
@@ -19,28 +14,28 @@ From this directory:
 
 ```bash
 cp .env.example .env
-docker compose pull
-docker compose up -d
-docker compose logs -f blender-mcp
+podman compose up -d --build
+podman compose logs -f blender-mcp
 ```
 
-With Podman Compose, replace `docker compose` with `podman compose`.
+With Docker Compose, replace `podman compose` with `docker compose`.
+
+The image installs the official Python MCP package from the project's `mcp/` subdirectory during build.
 
 ## Connect Open WebUI
 
 The Open WebUI service in `../openwebui` also uses `network_mode: "host"`. In **Admin Settings → Integrations → External Tool Servers**, add an **MCP (Streamable HTTP)** connection with:
 
-- **URL:** `http://127.0.0.1:3002/mcp`
+- **URL:** `http://127.0.0.1:3002/`
 - **Auth:** None
 
-The connection is made by the Open WebUI backend. Because both containers share the host network namespace, the host-loopback URL reaches Supergateway directly.
+The official adapter serves Streamable HTTP at the root path (`/`), not `/mcp`.
 
 ## Configuration and networking
 
-- Uses `network_mode: "host"` so the container connects directly to Blender's loopback socket (`127.0.0.1:9876`) without `pasta` or bridge NAT workarounds.
-- Supergateway listens on `127.0.0.1` only. The MCP endpoint is not exposed to the LAN.
-- Open WebUI must also use host networking to access `http://127.0.0.1:3002/mcp`. The Compose file in `../openwebui` is configured accordingly.
-- `BLENDER_MCP_PORT`: host loopback HTTP port, default `3002`.
-- `BLENDER_HOST` / `BLENDER_PORT`: Blender add-on socket target, default `127.0.0.1:9876`.
-- `BLENDER_MCP_PACKAGE`: PyPI package run by `uvx`, default `mcp-for-blender`.
+- Both services use host networking so the adapter can reach Blender at `127.0.0.1:9876`, and Open WebUI can reach the adapter at `127.0.0.1:3002`.
+- The HTTP server binds to `127.0.0.1` only. It is not exposed to the LAN.
+- `BLENDER_MCP_HOST`: Blender add-on socket address, default `127.0.0.1`.
+- `BLENDER_MCP_PORT`: Blender add-on socket port, default `9876`.
+- `BLENDER_MCP_HTTP_PORT`: host-loopback HTTP port for Open WebUI, default `3002`.
 - The local `.env` file is ignored by Git. Do not commit it.

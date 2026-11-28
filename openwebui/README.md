@@ -34,15 +34,15 @@ Run llama.cpp on the host with its OpenAI-compatible server enabled. Change `LLA
 
 ## Blender MCP
 
-The Blender MCP service in `../blender` exposes a Streamable HTTP endpoint on host loopback. Start it separately and make sure the Blender add-on is running.
+The service in `../blender` runs the official `lab/blender_mcp` adapter and exposes Streamable HTTP at the root path.
 
 In Open WebUI, open **Admin Settings → Integrations → External Tool Servers**, add a connection with type **MCP (Streamable HTTP)**, and use:
 
 ```text
-http://127.0.0.1:3002/mcp
+http://127.0.0.1:3002/
 ```
 
-Select **Auth: None**. The endpoint is loopback-only and is intended for this local host-network setup.
+Select **Auth: None**. The adapter must be running, and Blender's official MCP extension must have its bridge server started.
 
 ## Networking and persistence
 
