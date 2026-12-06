@@ -1,6 +1,6 @@
 # Blender MCP
 
-Runs the official MCP server from [Blender's `lab/blender_mcp` project](https://projects.blender.org/lab/blender_mcp) and connects it to Blender's official bridge add-on. The existing `supercorp/supergateway:uvx` image supplies `uvx`; Compose overrides its entrypoint so the official adapter runs directly. Supergateway itself is not used.
+Runs the official MCP server from [Blender's `lab/blender_mcp` project](https://projects.blender.org/lab/blender_mcp) and connects it to Blender's official bridge add-on. The service uses a small image derived from `supercorp/supergateway:uvx`; the derived image adds Git and CA certificates because `uvx` installs the official server from a Git URL. Supergateway itself is not used.
 
 ## Prerequisites
 
@@ -14,13 +14,26 @@ From this directory:
 
 ```bash
 cp .env.example .env
-podman compose up -d
+podman compose up -d --build
 podman compose logs -f blender-mcp
 ```
 
 With Docker Compose, replace `podman compose` with `docker compose`.
 
-On first start, `uvx` fetches and installs the official Python MCP package from the project's `mcp/` subdirectory. This requires outbound access to projects.blender.org and the Python package index.
+The first start builds the local `localhost/blender-mcp:uvx` image and installs Git and CA certificates. At runtime, `uvx` fetches and installs the official Python MCP package from the project's `mcp/` subdirectory. This requires outbound access to projects.blender.org and the Python package index.
+
+**Important:** `up --force-recreate` recreates the container but does not rebuild its image. After changing the Dockerfile, rebuild explicitly:
+
+```bash
+podman compose build --no-cache blender-mcp
+podman compose up -d --force-recreate blender-mcp
+```
+
+Verify that Git is available inside the running container:
+
+```bash
+podman compose exec blender-mcp sh -lc 'command -v git && git --version && uvx --version'
+```
 
 ## Connect Open WebUI
 
