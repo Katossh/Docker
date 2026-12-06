@@ -1,6 +1,9 @@
 services:
   blender-mcp:
-    image: docker.io/supercorp/supergateway:uvx
+    image: localhost/blender-mcp:uvx
+    build:
+      context: .
+      dockerfile: Dockerfile
     container_name: blender-mcp
     restart: unless-stopped
     network_mode: "host"
