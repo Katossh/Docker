@@ -15,7 +15,8 @@ RUN git init . \
   && git remote add origin https://github.com/f1yingbanana/kazusa.git \
   && git fetch --depth=1 origin "${KAZUSA_REF}" \
   && git checkout --detach FETCH_HEAD \
-  && git rev-parse HEAD > VERSION
+  && git rev-parse HEAD > VERSION \
+  && rm -rf .git
 
 RUN npm ci --no-audit --no-fund
 
