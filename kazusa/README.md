@@ -4,14 +4,14 @@ This directory builds and runs [Kazusa](https://github.com/f1yingbanana/kazusa)
 using the container startup path maintained by the upstream project. The image
 is built locally from the pinned upstream commit in `.env.example`.
 
-The service is intended for **rootless Podman** and does not use privileged
-mode, host networking, host PID/IPC namespaces, or broad host-directory mounts.
-The app runs as container UID 0 inside Podman's unprivileged user namespace;
-that UID maps to the invoking host user, not host root.
+The service uses **rootless Podman with host networking**. The container still
+runs in Podman's unprivileged user namespace; it is not a privileged container
+and does not run as host root. It does not request extra Linux capabilities or
+mount broad host directories.
 
 ## Requirements
 
-- Rootless Podman with the `pasta` networking backend.
+- Rootless Podman.
 - A Compose provider available through `podman compose` (for example,
   `podman-compose`).
 - Internet access during the image build and the first world setup.
@@ -31,39 +31,27 @@ Open **http://127.0.0.1:3000**. The first run opens Kazusa's setup guide:
 choose/download a world, select the active characters and your role, then
 configure a model provider.
 
-The web UI is bound to host loopback only. Do not change
-`KAZUSA_BIND_ADDRESS` to `0.0.0.0` unless you have deliberately put an
-authenticated HTTPS reverse proxy in front of it. The owner sign-in token is
-sensitive.
+### Host networking implications
 
-## Connect to a local llama.cpp server
+Host networking removes network namespace isolation and shares the host's
+network stack. There is no `ports:` mapping in this mode; Kazusa listens on
+host port `3000` directly. Upstream container mode binds the frontend to
+`0.0.0.0`, so it may be reachable from other machines on your LAN depending
+on your firewall. Restrict access with your host firewall; do not expose port
+3000 to the public Internet without an authenticated HTTPS reverse proxy.
 
-The default `pasta` network does not let the container access services bound
-to the host's loopback interface. This is intentional.
+## Local llama.cpp backend
 
-To let Kazusa reach a host-local OpenAI-compatible server (for example,
-llama.cpp on `127.0.0.1:1234`), edit `.env`:
-
-```dotenv
-KAZUSA_NETWORK_MODE=pasta:--map-gw
-```
-
-Then recreate the service:
-
-```bash
-podman compose up -d
-```
-
-In Kazusa's model settings, use this base URL:
+Host networking allows Kazusa to access services bound to the host loopback.
+For a llama.cpp server listening on `127.0.0.1:1234`, configure Kazusa's
+OpenAI-compatible provider with:
 
 ```text
-http://host.containers.internal:1234/v1
+http://127.0.0.1:1234/v1
 ```
 
-This network option deliberately allows the container to reach host loopback
-services. It therefore exposes more than just the model API to the container;
-leave the default `pasta` mode enabled unless this access is needed. No
-`network_mode: host` is used.
+Use the API key configured in llama.cpp, or the placeholder expected by your
+server when authentication is disabled.
 
 ## Owner sign-in
 
