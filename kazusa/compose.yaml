@@ -13,14 +13,9 @@ services:
     init: true
     stop_grace_period: 5m
 
-    # Rootless Podman's pasta network keeps the container isolated from host
-    # loopback by default. See README before enabling --map-gw for local APIs.
-    network_mode: "${KAZUSA_NETWORK_MODE:-pasta}"
-
-    # Keep the web UI local to this machine unless a trusted reverse proxy is
-    # deliberately configured in front of it.
-    ports:
-      - "${KAZUSA_BIND_ADDRESS:-127.0.0.1}:${KAZUSA_PORT:-3000}:3000"
+    # Host networking: Kazusa can use host-loopback inference endpoints.
+    # Upstream container mode binds the UI to 0.0.0.0:3000 on the host.
+    network_mode: host
 
     # No extra Linux capabilities are needed for ports above 1024.
     cap_drop:
