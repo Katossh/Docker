@@ -1,0 +1,49 @@
+# Build Kazusa from its upstream source revision.
+# The build args are supplied by compose.yaml; KAZUSA_REF accepts a branch,
+# tag, or commit SHA.
+FROM node:24-bookworm-slim
+
+ARG KAZUSA_REF=main
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends git ca-certificates \
+  && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+RUN git init . \
+  && git remote add origin https://github.com/f1yingbanana/kazusa.git \
+  && git fetch --depth=1 origin "${KAZUSA_REF}" \
+  && git checkout --detach FETCH_HEAD \
+  && git rev-parse HEAD > VERSION
+
+RUN npm ci --no-audit --no-fund
+
+# Build the bundled plugin used by the Gateway.
+RUN node scripts/build-plugin.mjs
+
+# Next.js may fail individual Google Fonts downloads in build containers.
+# Retry the build so transient network failures do not fail the whole image.
+RUN cd apps/web && for try in 1 2 3 4 5 6; do \
+    node ../../node_modules/next/dist/bin/next build > /tmp/next-build.log 2>&1 \
+      && break; \
+    echo "Next.js build attempt $try failed"; \
+    [ "$try" = 6 ] && { tail -40 /tmp/next-build.log; exit 1; }; \
+  done; tail -5 /tmp/next-build.log
+
+# Next.js caches must exist with a marker for Kazusa's cache cleanup routine.
+RUN for dir in cache server/route-cache; do \
+    mkdir -p "apps/web/.next/$dir" \
+    && cp apps/web/.next/BUILD_ID "apps/web/.next/$dir/.kazusa-build"; \
+  done
+
+# Container mode serves the already-built frontend on all container interfaces.
+ENV KAZUSA_CONTAINER=1
+
+LABEL org.opencontainers.image.source="https://github.com/f1yingbanana/kazusa"
+LABEL org.opencontainers.image.description="Kazusa multi-agent world simulator"
+LABEL kazusa.writable="/app/apps/kazusa/library /app/apps/kazusa/old-worlds /app/apps/web/.next/cache /app/apps/web/.next/server/route-cache"
+
+EXPOSE 3000
+
+CMD ["sh", "-c", "node scripts/provider-key.mjs && exec node scripts/dev.mjs --container"]
