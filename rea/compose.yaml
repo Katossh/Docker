@@ -31,8 +31,7 @@ services:
         source: ./out
         target: /out
 
-    environment:
-      REA_GHIDRA_CHECKPOINT_DIR: ${REA_GHIDRA_CHECKPOINT_DIR:-}
-      REA_MCP_TOOL_FAMILIES: ${REA_MCP_TOOL_FAMILIES:-}
-      REA_MCP_TOOL_CATALOG_PROFILE: ${REA_MCP_TOOL_CATALOG_PROFILE:-}
-      REA_IDLE_TIMEOUT: ${REA_IDLE_TIMEOUT:-}
+    # Forward only explicitly configured options. Empty strings are invalid
+    # for REA_MCP_TOOL_FAMILIES, REA_MCP_TOOL_CATALOG_PROFILE and checkpoint paths.
+    env_file:
+      - .env
