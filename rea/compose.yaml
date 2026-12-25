@@ -1,0 +1,38 @@
+services:
+  rea:
+    image: ${REA_IMAGE:-ghcr.io/ebirn/rea-container:v0.3.0}
+    pull_policy: missing
+
+    # REA is an on-demand CLI/MCP process, not a background web service.
+    stdin_open: true
+    tty: false
+    init: true
+    network_mode: none
+
+    # Keep the image's unprivileged node user while mapping it to the host user.
+    userns_mode: "keep-id:uid=1000,gid=1000"
+
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+    tmpfs:
+      - /tmp:rw,size=1g
+      - /home/node:rw,size=512m,mode=1777
+
+    volumes:
+      - type: bind
+        source: ./samples
+        target: /samples
+        read_only: true
+      - type: bind
+        source: ./out
+        target: /out
+
+    environment:
+      REA_GHIDRA_CHECKPOINT_DIR: ${REA_GHIDRA_CHECKPOINT_DIR:-}
+      REA_MCP_TOOL_FAMILIES: ${REA_MCP_TOOL_FAMILIES:-}
+      REA_MCP_TOOL_CATALOG_PROFILE: ${REA_MCP_TOOL_CATALOG_PROFILE:-}
+      REA_IDLE_TIMEOUT: ${REA_IDLE_TIMEOUT:-}
